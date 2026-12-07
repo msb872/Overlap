@@ -312,37 +312,19 @@ function addTemplate(){
   const denom = L - (2.2*Te + 1.1*Tb);
   const overlap = denom ? Math.abs((L - (CH + BH + 1.1*Te)) / denom * 100) : 0;
 
-  const correcting = isEditing && editingIndex >= 0 && templatesData[editingIndex];
-  const newIndex = correcting ? editingIndex : templatesData.length;
-  const oldTh = correcting
-    ? [...document.getElementById('headerRow').children].find(node =>
-        Number(node.querySelector('.editCheck')?.dataset.idx) === editingIndex)
-    : null;
+  const newIndex = templatesData.length;
+  templatesData.push({L,ST,CH,BH,Te,Tb});
 
-  if (correcting) templatesData[editingIndex] = {L,ST,CH,BH,Te,Tb};
-  else templatesData.push({L,ST,CH,BH,Te,Tb});
-
-  const title = correcting ? `اصلاحیه قالب ${editingIndex + 1}` : `قالب ${countOriginals() + 1}`;
+  const title = isEditing ? `اصلاحیه قالب ${editingIndex + 1}` : `قالب ${countOriginals() + 1}`;
 
   const th = document.createElement('th');
-  th.dataset.title = title;
-  th.dataset.original = oldTh ? (oldTh.dataset.original || 'true') : 'true';
   th.innerHTML = `${title}<br>
     <input type="checkbox" class="editCheck" data-idx="${newIndex}">
     <button class="del" style="margin-left:6px">حذف</button>`;
-  if (oldTh) oldTh.replaceWith(th);
-  else document.getElementById('headerRow').appendChild(th);
+  document.getElementById('headerRow').appendChild(th);
 
   th.querySelector('.del').onclick = () => {
     const colIndex = [...document.getElementById('headerRow').children].indexOf(th);
-    const dataIndex = Number(th.querySelector('.editCheck')?.dataset.idx);
-    if (Number.isInteger(dataIndex) && dataIndex >= 0) {
-      templatesData.splice(dataIndex, 1);
-      document.querySelectorAll('.editCheck').forEach(chk => {
-        const idx = Number(chk.dataset.idx);
-        if (idx > dataIndex) chk.dataset.idx = String(idx - 1);
-      });
-    }
     th.remove();
     document.querySelectorAll('#tableBody tr').forEach(r => { if(r.children[colIndex]) r.children[colIndex].remove(); });
     removeWarningByTitle(title);
@@ -351,7 +333,7 @@ function addTemplate(){
     isEditing = false; editingIndex = -1; document.getElementById('calcBtn').textContent = '➕ محاسبه/جدید';
   };
 
-  const colIndex = [...document.getElementById('headerRow').children].indexOf(th);
+  const colIndex = document.getElementById('headerRow').children.length - 1;
   const vals = [L, ST, CH, BH, Te, Tb, diff, free, overlap, '-', '-'];
   addValuesToTable(colIndex, vals, unit);
 
@@ -392,7 +374,8 @@ function countOriginals(){
   const ths = [...document.getElementById('headerRow').children];
   let count = 0;
   for(let i=1;i<ths.length;i++){
-    if (ths[i].dataset.original === 'true') count++;
+    const title = ths[i].textContent.trim().split('\n')[0];
+    if(/^قالب\s+\d+$/u.test(title)) count++;
   }
   return count;
 }
@@ -520,7 +503,54 @@ function exportToExcel(){
     </style>`;
   const html = `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8">${style}</head><body>
     ${table}<h3>پیام‌ها</h3>${warningsHTML}${corrHTML}
+  <script>
+(() => {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(err => {
+        console.warn("PWA service worker registration failed:", err);
+      });
+    });
+  }
 
+  let installPrompt = null;
+  const installButton = document.createElement("button");
+  installButton.type = "button";
+  installButton.id = "pwaInstallButton";
+  installButton.textContent = "📲 نصب برنامه";
+  installButton.setAttribute("aria-label", "نصب برنامه روی دستگاه");
+  document.body.appendChild(installButton);
+
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+  if (isStandalone) {
+    installButton.hidden = true;
+  } else if (isIOS) {
+    installButton.addEventListener("click", () => {
+      alert("برای نصب در iPhone یا iPad: دکمه Share مرورگر Safari را بزنید، سپس گزینه Add to Home Screen را انتخاب و Add را لمس کنید.");
+    });
+  } else {
+    installButton.hidden = true;
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+    window.addEventListener("appinstalled", () => {
+      installButton.hidden = true;
+      installPrompt = null;
+    });
+  }
+})();
+</script>
 </body></html>`;
   const blob=new Blob([html], {type:'application/vnd.ms-excel'}); const url=URL.createObjectURL(blob);
   const a=document.createElement('a'); a.href=url; a.download='تحلیل_درگیری.xls'; a.click(); URL.revokeObjectURL(url);
@@ -675,7 +705,8 @@ function closeTroubleshooting(){
 }
 
 function getActivePages(){
-  return matchedPages !== null ? matchedPages : tsPages.map((_,i)=>i);
+  if (matchedPages && matchedPages.length) return matchedPages;
+  return tsPages.map((_,i)=>i);
 }
 
 function highlightHTML(html, term){
@@ -752,55 +783,6 @@ document.getElementById('tsClear').addEventListener('click', ()=>{
 
 /* شروع */
 updateProgress();
-</script>
-
-<script>
-(() => {
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(err => {
-        console.warn("PWA service worker registration failed:", err);
-      });
-    });
-  }
-
-  let installPrompt = null;
-  const installButton = document.createElement("button");
-  installButton.type = "button";
-  installButton.id = "pwaInstallButton";
-  installButton.textContent = "📲 نصب برنامه";
-  installButton.setAttribute("aria-label", "نصب برنامه روی دستگاه");
-  document.body.appendChild(installButton);
-
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-
-  if (isStandalone) {
-    installButton.hidden = true;
-  } else if (isIOS) {
-    installButton.addEventListener("click", () => {
-      alert("برای نصب در iPhone یا iPad: دکمه Share مرورگر Safari را بزنید، سپس گزینه Add to Home Screen را انتخاب و Add را لمس کنید.");
-    });
-  } else {
-    installButton.hidden = true;
-    window.addEventListener("beforeinstallprompt", event => {
-      event.preventDefault();
-      installPrompt = event;
-      installButton.hidden = false;
-    });
-    installButton.addEventListener("click", async () => {
-      if (!installPrompt) return;
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      installPrompt = null;
-      installButton.hidden = true;
-    });
-    window.addEventListener("appinstalled", () => {
-      installButton.hidden = true;
-      installPrompt = null;
-    });
-  }
-})();
 </script>
 
 </body>
