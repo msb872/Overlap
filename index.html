@@ -520,54 +520,7 @@ function exportToExcel(){
     </style>`;
   const html = `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8">${style}</head><body>
     ${table}<h3>پیام‌ها</h3>${warningsHTML}${corrHTML}
-  <script>
-(() => {
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(err => {
-        console.warn("PWA service worker registration failed:", err);
-      });
-    });
-  }
 
-  let installPrompt = null;
-  const installButton = document.createElement("button");
-  installButton.type = "button";
-  installButton.id = "pwaInstallButton";
-  installButton.textContent = "📲 نصب برنامه";
-  installButton.setAttribute("aria-label", "نصب برنامه روی دستگاه");
-  document.body.appendChild(installButton);
-
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-
-  if (isStandalone) {
-    installButton.hidden = true;
-  } else if (isIOS) {
-    installButton.addEventListener("click", () => {
-      alert("برای نصب در iPhone یا iPad: دکمه Share مرورگر Safari را بزنید، سپس گزینه Add to Home Screen را انتخاب و Add را لمس کنید.");
-    });
-  } else {
-    installButton.hidden = true;
-    window.addEventListener("beforeinstallprompt", event => {
-      event.preventDefault();
-      installPrompt = event;
-      installButton.hidden = false;
-    });
-    installButton.addEventListener("click", async () => {
-      if (!installPrompt) return;
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      installPrompt = null;
-      installButton.hidden = true;
-    });
-    window.addEventListener("appinstalled", () => {
-      installButton.hidden = true;
-      installPrompt = null;
-    });
-  }
-})();
-</script>
 </body></html>`;
   const blob=new Blob([html], {type:'application/vnd.ms-excel'}); const url=URL.createObjectURL(blob);
   const a=document.createElement('a'); a.href=url; a.download='تحلیل_درگیری.xls'; a.click(); URL.revokeObjectURL(url);
@@ -848,7 +801,7 @@ updateProgress();
     });
   }
 })();
-<\/script>
+</script>
 
 </body>
 </html>
