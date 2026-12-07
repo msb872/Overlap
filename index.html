@@ -312,17 +312,26 @@ function addTemplate(){
   const denom = L - (2.2*Te + 1.1*Tb);
   const overlap = denom ? Math.abs((L - (CH + BH + 1.1*Te)) / denom * 100) : 0;
 
-  const newIndex = templatesData.length;
-  templatesData.push({L,ST,CH,BH,Te,Tb});
+  const correcting = isEditing && editingIndex >= 0 && templatesData[editingIndex];
+  const newIndex = correcting ? editingIndex : templatesData.length;
+  const oldTh = correcting
+    ? [...document.getElementById('headerRow').children].find(node =>
+        Number(node.querySelector('.editCheck')?.dataset.idx) === editingIndex)
+    : null;
 
-  const title = isEditing ? `اصلاحیه قالب ${editingIndex + 1}` : `قالب ${countOriginals() + 1}`;
+  if (correcting) templatesData[editingIndex] = {L,ST,CH,BH,Te,Tb};
+  else templatesData.push({L,ST,CH,BH,Te,Tb});
+
+  const title = correcting ? `اصلاحیه قالب ${editingIndex + 1}` : `قالب ${countOriginals() + 1}`;
 
   const th = document.createElement('th');
   th.dataset.title = title;
+  th.dataset.original = oldTh ? (oldTh.dataset.original || 'true') : 'true';
   th.innerHTML = `${title}<br>
     <input type="checkbox" class="editCheck" data-idx="${newIndex}">
     <button class="del" style="margin-left:6px">حذف</button>`;
-  document.getElementById('headerRow').appendChild(th);
+  if (oldTh) oldTh.replaceWith(th);
+  else document.getElementById('headerRow').appendChild(th);
 
   th.querySelector('.del').onclick = () => {
     const colIndex = [...document.getElementById('headerRow').children].indexOf(th);
@@ -342,7 +351,7 @@ function addTemplate(){
     isEditing = false; editingIndex = -1; document.getElementById('calcBtn').textContent = '➕ محاسبه/جدید';
   };
 
-  const colIndex = document.getElementById('headerRow').children.length - 1;
+  const colIndex = [...document.getElementById('headerRow').children].indexOf(th);
   const vals = [L, ST, CH, BH, Te, Tb, diff, free, overlap, '-', '-'];
   addValuesToTable(colIndex, vals, unit);
 
@@ -383,8 +392,7 @@ function countOriginals(){
   const ths = [...document.getElementById('headerRow').children];
   let count = 0;
   for(let i=1;i<ths.length;i++){
-    const title = ths[i].dataset.title || '';
-    if(/^قالب\s+\d+$/u.test(title)) count++;
+    if (ths[i].dataset.original === 'true') count++;
   }
   return count;
 }
@@ -840,7 +848,7 @@ updateProgress();
     });
   }
 })();
-</script>
+<\/script>
 
 </body>
 </html>
