@@ -318,6 +318,7 @@ function addTemplate(){
   const title = isEditing ? `اصلاحیه قالب ${editingIndex + 1}` : `قالب ${countOriginals() + 1}`;
 
   const th = document.createElement('th');
+  th.dataset.title = title;
   th.innerHTML = `${title}<br>
     <input type="checkbox" class="editCheck" data-idx="${newIndex}">
     <button class="del" style="margin-left:6px">حذف</button>`;
@@ -325,6 +326,14 @@ function addTemplate(){
 
   th.querySelector('.del').onclick = () => {
     const colIndex = [...document.getElementById('headerRow').children].indexOf(th);
+    const dataIndex = Number(th.querySelector('.editCheck')?.dataset.idx);
+    if (Number.isInteger(dataIndex) && dataIndex >= 0) {
+      templatesData.splice(dataIndex, 1);
+      document.querySelectorAll('.editCheck').forEach(chk => {
+        const idx = Number(chk.dataset.idx);
+        if (idx > dataIndex) chk.dataset.idx = String(idx - 1);
+      });
+    }
     th.remove();
     document.querySelectorAll('#tableBody tr').forEach(r => { if(r.children[colIndex]) r.children[colIndex].remove(); });
     removeWarningByTitle(title);
@@ -374,7 +383,7 @@ function countOriginals(){
   const ths = [...document.getElementById('headerRow').children];
   let count = 0;
   for(let i=1;i<ths.length;i++){
-    const title = ths[i].textContent.trim().split('\n')[0];
+    const title = ths[i].dataset.title || '';
     if(/^قالب\s+\d+$/u.test(title)) count++;
   }
   return count;
@@ -705,8 +714,7 @@ function closeTroubleshooting(){
 }
 
 function getActivePages(){
-  if (matchedPages && matchedPages.length) return matchedPages;
-  return tsPages.map((_,i)=>i);
+  return matchedPages !== null ? matchedPages : tsPages.map((_,i)=>i);
 }
 
 function highlightHTML(html, term){
@@ -783,6 +791,55 @@ document.getElementById('tsClear').addEventListener('click', ()=>{
 
 /* شروع */
 updateProgress();
+</script>
+
+<script>
+(() => {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(err => {
+        console.warn("PWA service worker registration failed:", err);
+      });
+    });
+  }
+
+  let installPrompt = null;
+  const installButton = document.createElement("button");
+  installButton.type = "button";
+  installButton.id = "pwaInstallButton";
+  installButton.textContent = "📲 نصب برنامه";
+  installButton.setAttribute("aria-label", "نصب برنامه روی دستگاه");
+  document.body.appendChild(installButton);
+
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+  if (isStandalone) {
+    installButton.hidden = true;
+  } else if (isIOS) {
+    installButton.addEventListener("click", () => {
+      alert("برای نصب در iPhone یا iPad: دکمه Share مرورگر Safari را بزنید، سپس گزینه Add to Home Screen را انتخاب و Add را لمس کنید.");
+    });
+  } else {
+    installButton.hidden = true;
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+    window.addEventListener("appinstalled", () => {
+      installButton.hidden = true;
+      installPrompt = null;
+    });
+  }
+})();
 </script>
 
 </body>
