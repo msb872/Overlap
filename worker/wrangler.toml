@@ -4,4 +4,4 @@ compatibility_date = "2026-10-01"
 
 [vars]
 OPENAI_MODEL = "gpt-4.1-mini"
-# After deployment, set ALLOWED_ORIGIN to https://msb872.github.io
+ALLOWED_ORIGIN = "https://msb872.github.io"
