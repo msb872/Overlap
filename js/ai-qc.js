@@ -149,12 +149,12 @@
   }
 
   const aliases={
-    L:["sl","length","seam length","طول دوخت","طول دوخت sl"],
-    ST:["st","seam thickness","ضخامت دوخت","دوخت ضخامت"],
-    CH:["ch","cover hook","قلاب درب","قلاب سر"],
-    BH:["bh","body hook","قلاب بدنه"],
-    Te:["te","head thickness","ضخامت سر","ضخامت ورق سر"],
-    Tb:["tb","body thickness","ضخامت بدنه","ضخامت ورق بدنه"]
+    L:["sl","length","lengthsl","seam length","طول دوخت","طول دوخت sl"],
+    ST:["st","seam thickness","seamthicknessst","ضخامت دوخت","دوخت ضخامت"],
+    CH:["ch","cover hook","coverhookch","قلاب درب","قلاب سر"],
+    BH:["bh","body hook","bodyhookbh","قلاب بدنه"],
+    Te:["te","head thickness","headthicknesste","ضخامت سر","ضخامت ورق سر"],
+    Tb:["tb","body thickness","bodythicknesstb","ضخامت بدنه","ضخامت ورق بدنه"]
   };
   function normalizeHeader(s){return String(s||"").toLowerCase().replace(/[\s_\-()]/g,"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));}
   function mapRows(matrix){
