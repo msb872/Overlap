@@ -1,0 +1,35 @@
+/* Overlap QC Assistant */
+.aiqc-panel{max-width:1180px;margin:18px auto;padding:18px;background:#fff;border:1px solid #d8e2ec;border-radius:16px;box-shadow:0 5px 22px rgba(20,50,80,.07);direction:rtl;color:#183047}
+.aiqc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.aiqc-title{margin:0;font-size:19px;color:#075985}
+.aiqc-subtitle{margin:5px 0 0;color:#64748b;font-size:12px}
+.aiqc-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.aiqc-btn{border:0;border-radius:9px;padding:10px 14px;min-height:44px;background:#087eae;color:#fff;cursor:pointer;font:inherit;font-size:13px}
+.aiqc-btn.secondary{background:#e8f2f8;color:#075985;border:1px solid #c8dce9}
+.aiqc-btn:disabled{opacity:.55;cursor:wait}
+.aiqc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.aiqc-stat{background:#f4f8fb;border:1px solid #e1eaf1;border-radius:11px;padding:12px}
+.aiqc-stat small{display:block;color:#64748b;font-size:11px}
+.aiqc-stat strong{display:block;font-size:22px;margin-top:5px;color:#075985}
+.aiqc-status{padding:9px 12px;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:12px;margin:10px 0}
+.aiqc-status.warn{background:#fff7ed;color:#9a3412}
+.aiqc-status.good{background:#ecfdf5;color:#166534}
+.aiqc-table-wrap{overflow:auto}
+.aiqc-table{width:100%;border-collapse:collapse;white-space:nowrap;margin:10px 0}
+.aiqc-table th,.aiqc-table td{border:1px solid #dbe4ec;padding:8px;text-align:center;font-size:12px}
+.aiqc-table th{background:#edf4f8}
+.aiqc-chat{border:1px solid #dbe4ec;border-radius:12px;overflow:hidden;margin-top:16px}
+.aiqc-chat-head{padding:11px 13px;background:#f3f8fb;font-weight:bold;color:#075985}
+.aiqc-messages{padding:12px;max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+.aiqc-message{padding:10px 12px;border-radius:11px;max-width:95%;white-space:pre-wrap;line-height:1.8;font-size:13px}
+.aiqc-message.user{background:#e7f3fa;align-self:flex-start}
+.aiqc-message.assistant{background:#f4f6f8;align-self:flex-end}
+.aiqc-chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid #e2e8f0}
+.aiqc-chat-form input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font:inherit;font-size:14px}
+.aiqc-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.aiqc-tool{border:1px solid #dbe4ec;border-radius:12px;padding:13px}
+.aiqc-tool h4{margin:0 0 8px;color:#075985}
+.aiqc-tool p{font-size:12px;color:#64748b;line-height:1.7}
+.aiqc-tool input[type=file],.aiqc-tool input[type=url]{width:100%;max-width:100%;margin:7px 0;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:12px}
+.aiqc-footnote{font-size:11px;line-height:1.8;color:#64748b;margin-top:12px}
+@media(max-width:700px){.aiqc-panel{margin:12px 2px;padding:12px}.aiqc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.aiqc-tools{grid-template-columns:1fr}.aiqc-title{font-size:17px}.aiqc-chat-form{flex-direction:column}.aiqc-btn{width:100%}}
