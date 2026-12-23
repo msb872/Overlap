@@ -115,7 +115,6 @@
     }
 
   </style>
-  <link rel="stylesheet" href="./css/ai-qc.css">
 </head>
 <body>
 
@@ -504,7 +503,6 @@ function exportToExcel(){
     </style>`;
   const html = `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8">${style}</head><body>
     ${table}<h3>پیام‌ها</h3>${warningsHTML}${corrHTML}
-  <script src="./js/ai-qc.js"></script>
 </body></html>`;
   const blob=new Blob([html], {type:'application/vnd.ms-excel'}); const url=URL.createObjectURL(blob);
   const a=document.createElement('a'); a.href=url; a.download='تحلیل_درگیری.xls'; a.click(); URL.revokeObjectURL(url);

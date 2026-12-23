@@ -1,5 +1,5 @@
-const CACHE_NAME = "overlap-pwa-v4";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/overlap-icon.svg", "./css/ai-qc.css", "./js/ai-qc.js"];
+const CACHE_NAME = "overlap-pwa-v3";
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/overlap-icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
