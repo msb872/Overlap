@@ -165,8 +165,9 @@
       const found=first.findIndex(h=>aliases[key].some(a=>normalizeHeader(a)===h));
       if(found>=0) mapping[key]=found;
     }
-    const hasHeader=Object.keys(mapping).length>=4;
-    if(!hasHeader) ["L","ST","CH","BH","Te","Tb"].forEach((k,i)=>mapping[k]=i);
+    const mappedCount=Object.keys(mapping).length;
+    if(mappedCount>0&&mappedCount<6) throw new Error("ستون‌های فایل باید هر شش پارامتر SL، ST، CH، BH، Te و Tb را داشته باشند.");
+    const hasHeader=mappedCount===6;
     const start=hasHeader?1:0;
     return matrix.slice(start).map((r,i)=>{
       const obj={};for(const k of ["L","ST","CH","BH","Te","Tb"]) obj[k]=Number(String(r[mapping[k]]??"").replace(/,/g,"."));
