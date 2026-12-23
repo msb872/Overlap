@@ -24,10 +24,11 @@ async function callModel(env,input,maxTokens=1200){
 }
 export default {
   async fetch(request,env){
-    const origin=request.headers.get("Origin")||"*";
+    const requestOrigin=request.headers.get("Origin");
+    const origin=requestOrigin||"*";
     const allowed=env.ALLOWED_ORIGIN||"*";
     const corsOrigin=allowed==="*"?origin:allowed;
-    if(allowed!=="*"&&origin!==allowed) return json({error:"Origin not allowed"},403,allowed);
+    if(allowed!=="*"&&requestOrigin&&requestOrigin!==allowed) return json({error:"Origin not allowed"},403,allowed);
     const url=new URL(request.url);
     if(request.method==="GET"&&url.pathname==="/") return json({service:"Overlap AI Gateway",status:"ok",routes:["/api/assistant","/api/extract"]},200,corsOrigin);
     if(request.method==="OPTIONS") return new Response(null,{headers:corsHeaders(corsOrigin)});
