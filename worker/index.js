@@ -46,7 +46,7 @@ export default {
         const image=String(body.image||"");
         if(!/^data:image\/(png|jpeg|webp);base64,/.test(image)) return json({error:"Only PNG, JPEG and WEBP images are accepted"},400,corsOrigin);
         if(image.length>10_800_000) return json({error:"Image too large"},413,corsOrigin);
-        const prompt="از تصویر برگه کنترل کیفیت دربندی قوطی، فقط مقادیر قابل خواندن پارامترهای SL، ST، CH، BH، Te و Tb را استخراج کن. واحد را فقط mm یا thou اعلام کن؛ اگر واحد نامشخص است null بنویس. هیچ عددی را حدس نزن. خروجی فقط JSON معتبر با این ساختار باشد: {\"fields\":{\"SL\":number|null,\"ST\":number|null,\"CH\":number|null,\"BH\":number|null,\"Te\":number|null,\"Tb\":number|null},\"unit\":\"mm\"| \"thou\" | null,\"notes\":\"توضیح کوتاه درباره ابهام‌ها\"}.";
+        const prompt="از تصویر برگه کنترل کیفیت دربندی قوطی، فقط مقادیر قابل خواندن پارامترهای SL، ST، CH، BH، Te و Tb را استخراج کن. واحد را فقط یکی از mm یا thou اعلام کن؛ اگر واحد نامشخص است null بنویس. هیچ عددی را حدس نزن. خروجی فقط JSON معتبر با ساختار نمونه زیر باشد: {\\"fields\\":{\\"SL\\":null,\\"ST\\":null,\\"CH\\":null,\\"BH\\":null,\\"Te\\":null,\\"Tb\\":null},\\"unit\\":null,\\"notes\\":\\"توضیح کوتاه درباره ابهام‌ها\\"}. مقدار هر فیلد باید عدد یا null باشد و unit فقط mm، thou یا null باشد.";
         const answer=await callModel(env,[{role:"system",content:[{type:"input_text",text:"شما سامانه OCR دقیق برای اسناد اندازه‌گیری صنعتی هستید. مقادیر ناخوانا را null ثبت کن و حدس نزن."}]},{role:"user",content:[{type:"input_text",text:prompt},{type:"input_image",image_url:image}]}],700);
         const cleaned=answer.replace(/^\s*```(?:json)?/i,"").replace(/```\s*$/,"").trim();
         let extracted;
