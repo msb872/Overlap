@@ -26,12 +26,13 @@ export default {
   async fetch(request,env){
     const origin=request.headers.get("Origin")||"*";
     const allowed=env.ALLOWED_ORIGIN||"*";
-    if(allowed!=="*"&&origin!==allowed) return json({error:"Origin not allowed"},403,allowed);
-    if(request.method==="OPTIONS") return new Response(null,{headers:corsHeaders(allowed==="*"?origin:allowed)});
-    if(request.method!=="POST") return json({error:"Method not allowed"},405,allowed==="*"?origin:allowed);
-    if(!env.OPENAI_API_KEY) return json({error:"OPENAI_API_KEY is not configured"},503,allowed==="*"?origin:allowed);
-    const url=new URL(request.url);
     const corsOrigin=allowed==="*"?origin:allowed;
+    if(allowed!=="*"&&origin!==allowed) return json({error:"Origin not allowed"},403,allowed);
+    const url=new URL(request.url);
+    if(request.method==="GET"&&url.pathname==="/") return json({service:"Overlap AI Gateway",status:"ok",routes:["/api/assistant","/api/extract"]},200,corsOrigin);
+    if(request.method==="OPTIONS") return new Response(null,{headers:corsHeaders(corsOrigin)});
+    if(request.method!=="POST") return json({error:"Method not allowed"},405,corsOrigin);
+    if(!env.OPENAI_API_KEY) return json({error:"OPENAI_API_KEY is not configured"},503,corsOrigin);
     try{
       const raw=await request.text();
       if(raw.length>11_000_000) return json({error:"Request too large"},413,corsOrigin);
