@@ -1,0 +1,11 @@
+{
+  "appId": "com.mosayeb.overlap",
+  "appName": "Overlap QC",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
